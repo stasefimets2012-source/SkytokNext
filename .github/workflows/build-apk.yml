@@ -21,9 +21,18 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract project
+      - name: Find and extract project
         run: |
-          unzip SkyTokNext-source.zip -d project
+          set -e
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP archive not found"
+            exit 1
+          fi
+          echo "Found: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d project
+          ls -la project
+          test -d project/SkyTokNext
 
       - name: Build APK
         run: gradle -p project/SkyTokNext assembleDebug
@@ -32,4 +41,4 @@ jobs:
         with:
           name: SkyTokNext-APK
           path: project/SkyTokNext/app/build/outputs/apk/debug/app-debug.apk
-          
+
